@@ -363,6 +363,17 @@ jobs:
         run: ./target/release/antt check --no-cache ../rattle/reference/mounts/syntax_types/src
       - name: The proof about the first PostgreSQL message checks
         run: ./target/release/antt check --no-cache ../stack/postgres/src/framing/src
+      - name: The spec checks under everyday/ check with no axiom
+        run: |
+          ./target/release/antt check --no-cache ../rattle/benchmarks/everyday/spec-checks/src
+          ./target/release/antt report --no-cache ../rattle/benchmarks/everyday/spec-checks/src > "$RUNNER_TEMP/spec-checks.json"
+          python3 - "$RUNNER_TEMP/spec-checks.json" <<'PY'
+          import json, sys
+          said = json.load(open(sys.argv[1], encoding="utf-8"))
+          got = (said["verdict"], said["trust"]["assumed"], said["trust"]["on_trust_by_module"])
+          if got != ("accepted", [], []):
+              sys.exit(f"expected accepted with no axioms, got {got}")
+          PY
       - name: Check it again from the cache
         run: |
           ./target/release/antt check lib > out.txt 2>&1

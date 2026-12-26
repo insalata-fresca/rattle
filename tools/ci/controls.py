@@ -36,10 +36,19 @@ ORDER_BAD = "      - id: ask\n        env:\n          GH_TOKEN: ${{ github.token
 
 CONTROLS = [
     # --- plan.py: the mounts' source must select the AnTT proofs job
-    (CI + "plan.py", '"lib": bool(self.antt_lib or self.mounts or self.postgres or self.full),', '"lib": bool(self.antt_lib or self.postgres or self.full),',
+    (CI + "plan.py", '"lib": bool(self.antt_lib or self.mounts or self.postgres or self.spec_checks or self.full),', '"lib": bool(self.antt_lib or self.postgres or self.spec_checks or self.full),',
      "test_plan", "test_the_reference_mounts_and_their_source_select_the_library_check_only"),
+    # --- plan.py: the everyday spec-checks project must select it too, and the job must check it with no axiom
+    (CI + "plan.py", '"lib": bool(self.antt_lib or self.mounts or self.postgres or self.spec_checks or self.full),', '"lib": bool(self.antt_lib or self.mounts or self.postgres or self.full),',
+     "test_plan", ("test_the_everyday_spec_checks_select_the_library_check_and_no_antt_test",
+                   "test_the_everyday_spec_checks_rule_and_the_unread_rule_meet_without_taking_from_each_other",
+                   "test_a_green_ci_ok_needs_the_everyday_spec_checks_checked_never_a_silent_skip")),
+    (WF, '          ./target/release/antt check --no-cache ../rattle/benchmarks/everyday/spec-checks/src\n', '',
+     "test_plan", "test_the_antt_job_checks_the_everyday_spec_checks_with_the_checker_it_built"),
+    (WF, '          if got != ("accepted", [], []):\n', '          if False:\n',
+     "test_plan", "test_the_antt_job_checks_the_everyday_spec_checks_with_the_checker_it_built"),
     # --- plan.py: the PostgreSQL crate must select it too, for the framing proof, and the job must check that proof
-    (CI + "plan.py", '"lib": bool(self.antt_lib or self.mounts or self.postgres or self.full),', '"lib": bool(self.antt_lib or self.mounts or self.full),',
+    (CI + "plan.py", '"lib": bool(self.antt_lib or self.mounts or self.postgres or self.spec_checks or self.full),', '"lib": bool(self.antt_lib or self.mounts or self.spec_checks or self.full),',
      "test_plan", ("test_the_postgres_crate_selects_the_library_check_and_no_antt_test",
                    "test_a_green_ci_ok_needs_the_framing_proof_checked_never_a_silent_skip",
                    "test_the_postgres_rule_and_the_quiet_stack_rule_meet_without_taking_from_each_other")),
@@ -185,7 +194,8 @@ CONTROLS = [
      "test_unread", ("test_a_file_of_a_package_that_the_change_deletes_is_not_unread",)),
     (CI + "plan.py", "        if why:\n            self.docs = True\n            return self.note(path, \"rattle, \" + why)\n", "",
      "test_plan", ("test_a_new_folder_with_no_build_file_under_rattle_selects_no_bazel_target",
-                   "test_the_target_of_a_link_and_a_file_of_a_deleted_package_are_selected")),
+                   "test_the_target_of_a_link_and_a_file_of_a_deleted_package_are_selected",
+                   "test_the_everyday_spec_checks_rule_and_the_unread_rule_meet_without_taking_from_each_other")),
     (CI + "bazel_select.py", "            changed.remove(path)\n", "            pass\n",
      "test_bazel_select", "test_a_new_folder_with_no_build_file_reaches_nothing_and_says_so"),
     # --- stack_scope.py
@@ -678,7 +688,8 @@ CONTROLS = [
     (CI + "gate.py", '        elif job in required and result != PASSED:', '        elif job in required and result not in (PASSED, "skipped"):',
      "test_plan", ("test_a_green_ci_ok_needs_the_compiler_built_from_a_change_to_the_core_never_a_silent_skip",
                   "test_a_skipped_tests_or_proofs_job_is_red_also_when_the_other_kind_is_all_there_is",
-                  "test_a_green_ci_ok_needs_the_framing_proof_checked_never_a_silent_skip")),
+                  "test_a_green_ci_ok_needs_the_framing_proof_checked_never_a_silent_skip",
+                  "test_a_green_ci_ok_needs_the_everyday_spec_checks_checked_never_a_silent_skip")),
     # The Lean models are never required.
     (CI + "plan.py", '    if plan["lean"] and event != "merge_group":', '    if False:',
      "test_plan", "test_a_model_change_requires_the_lean_job"),

@@ -94,6 +94,43 @@ class Selection(unittest.TestCase):
             for event in ("pull_request", "merge_group"):
                 self.assertIn("antt-proofs", plan([f], event=event)["required"], (f, event))
 
+    def test_the_everyday_spec_checks_select_the_library_check_and_no_antt_test(self):
+        for f in ("rattle/benchmarks/everyday/spec-checks/src/CountWords.antt",
+                  "rattle/benchmarks/everyday/spec-checks/src/CountWords/First.antt",
+                  "rattle/benchmarks/everyday/spec-checks/src/Lib.antt",
+                  "rattle/benchmarks/everyday/spec-checks/antt-project.json"):
+            for event in ("pull_request", "merge_group"):
+                p = plan([f], event=event)
+                self.assertTrue(p["antt"]["lib"], (f, event))
+                self.assertFalse(p["antt"]["run"], (f, event))
+                self.assertEqual(p["antt"]["crates"], [], (f, event))
+                self.assertIn("antt-proofs", p["required"], (f, event))
+                for job in ("stage1-rust", "antt-fast", "antt-shards", "landing", "macos"):
+                    self.assertNotIn(job, p["required"], (f, event))
+        for f in ("rattle/benchmarks/everyday/spec-checks/README.md",
+                  "rattle/benchmarks/everyday/README.md",
+                  "rattle/benchmarks/everyday/functions/count_words/specs.antt",
+                  "rattle/benchmarks/everyday/run.py"):
+            self.assertFalse(plan([f])["antt"]["lib"], f)
+            self.assertNotIn("antt-proofs", plan([f])["required"], f)
+
+    def test_the_everyday_spec_checks_rule_and_the_unread_rule_meet_without_taking_from_each_other(self):
+        from test_unread import make_repo
+        root_build = 'genrule(name = "b", srcs = ["build/rattle"], outs = ["r"], cmd = "cp $< $@")\n'
+        tmp, root = make_repo({"rattle/BUILD.bazel": root_build, "rattle/benchmarks/everyday/spec-checks/src/CountWords.antt": "1"})
+        with tmp:
+            p = P.build(["rattle/benchmarks/everyday/spec-checks/src/CountWords.antt"], "pull_request", GRAPH,
+                        root=root, timings=TIMINGS, pinned=True, base="HEAD^1")
+            self.assertTrue(p["antt"]["lib"])
+            self.assertIn("antt-proofs", p["required"])
+            self.assertFalse(p["bazel"]["run"])
+            self.assertFalse([j for j in p["required"] if j.startswith("rattle-")])
+            q = P.build(["rattle/benchmarks/everyday/spec-checks/README.md"], "pull_request", GRAPH,
+                        root=root, timings=TIMINGS, pinned=True, base="HEAD^1")
+            self.assertFalse(q["antt"]["lib"])
+            self.assertNotIn("antt-proofs", q["required"])
+            self.assertFalse(q["bazel"]["run"])
+
     def test_a_file_in_antt_that_no_crate_holds_selects_every_crate(self):
         self.assertTrue(plan(["antt/something-new/x.rs"])["antt"]["all"])
 
@@ -384,6 +421,33 @@ class Workflow(unittest.TestCase):
             for result in ("skipped", "failure", "cancelled"):
                 n["antt-proofs"] = {"result": result}
                 self.assertTrue(any("antt-proofs" in t for t in gate.judge(n)), (path, result))
+
+    def test_the_antt_job_checks_the_everyday_spec_checks_with_the_checker_it_built(self):
+        job = self.text[self.text.index("\n  antt-proofs:\n"):self.text.index("\n  stack-controls:\n")]
+        build = job.index("run: cargo build --locked --release -p antt -p antt-core\n")
+        after = job[build:]
+        self.assertIn("./target/release/antt check --no-cache ../rattle/benchmarks/everyday/spec-checks/src\n", after)
+        self.assertIn('./target/release/antt report --no-cache ../rattle/benchmarks/everyday/spec-checks/src > "$RUNNER_TEMP/spec-checks.json"\n', after)
+        self.assertIn('("accepted", [], [])', after)
+        self.assertNotIn("continue-on-error", job)
+
+    def test_a_green_ci_ok_needs_the_everyday_spec_checks_checked_never_a_silent_skip(self):
+        import gate
+        from test_unread import make_repo
+        root_build = 'genrule(name = "b", srcs = ["build/rattle"], outs = ["r"], cmd = "cp $< $@")\n'
+        tmp, root = make_repo({"rattle/BUILD.bazel": root_build,
+                               "rattle/benchmarks/everyday/spec-checks/src/CountWords.antt": "1",
+                               "rattle/benchmarks/everyday/spec-checks/antt-project.json": "{}"})
+        with tmp:
+            for path in ("rattle/benchmarks/everyday/spec-checks/src/CountWords.antt",
+                         "rattle/benchmarks/everyday/spec-checks/antt-project.json"):
+                p = P.build([path], "pull_request", GRAPH, root=root, timings=TIMINGS, pinned=False, base="HEAD^1")
+                n = {j: {"result": "success", "outputs": {}} for j in p["required"]}
+                n["plan"]["outputs"] = {"plan": json.dumps(p)}
+                self.assertEqual(gate.judge(n), [], path)
+                for result in ("skipped", "failure", "cancelled"):
+                    n["antt-proofs"] = {"result": result}
+                    self.assertTrue(any("antt-proofs" in t for t in gate.judge(n)), (path, result))
 
     def test_the_landing_gate_runs_only_in_the_merge_queue(self):
         block = self.text[self.text.index("\n  landing:\n"):]
