@@ -1,0 +1,37 @@
+{
+  "bubble_sort": {
+    "package": "rattle/tests/benchmarks",
+    "function": "bubble_sort",
+    "definitions": ["Sorted", "Tree"],
+    "call": "algorithms::bubble_sort(&[5, -3, 8, 0, 5, -7, 2])",
+    "prints": "[-7, -3, 0, 2, 5, 5, 8]"
+  },
+  "insertion_sort": {
+    "package": "rattle/tests/benchmarks",
+    "function": "insertion_sort",
+    "definitions": ["Sorted", "Tree"],
+    "call": "algorithms::insertion_sort(&[4, 9, -1, 4, 0, -6, 3])",
+    "prints": "[-6, -1, 0, 3, 4, 4, 9]"
+  },
+  "linear_search": {
+    "package": "rattle/tests/benchmarks",
+    "function": "linear_search_lower_bound",
+    "definitions": ["Sorted", "Before", "After", "Tree"],
+    "call": "algorithms::linear_search_lower_bound(&[-4, 0, 3, 3, 3, 7, 9], 3)",
+    "prints": "2"
+  },
+  "stack_pop": {
+    "package": "rattle/tests/benchmarks",
+    "function": "stack_pop",
+    "definitions": ["Last", "Rest", "Tree"],
+    "call": "{ let mut stack = vec![6, 1, 8, 3]; let last = algorithms::stack_pop(&mut stack); (last, stack) }",
+    "prints": "(3, [6, 1, 8])"
+  },
+  "bst_search": {
+    "package": "rattle/tests/benchmarks",
+    "function": "bst_search",
+    "definitions": ["Tree", "contains", "IsSearchTree"],
+    "call": "{ use algorithms::Tree::{Empty, Node}; let leaf = Node(6, Box::new(Empty), Box::new(Empty)); let tree = Node(4, Box::new(Empty), Box::new(Node(8, Box::new(leaf), Box::new(Empty)))); (algorithms::bst_search(&tree, 6), algorithms::bst_search(&tree, 7)) }",
+    "prints": "(true, false)"
+  }
+}

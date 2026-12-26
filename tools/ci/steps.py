@@ -113,6 +113,8 @@ def script_steps():
     add("tests-everyday", "scripts", "ten everyday functions: the files are as the page says, and the count is right",
         PY + ["-m", "unittest", "discover", "-s", "rattle/benchmarks/everyday", "-p", "test_*.py"])
 
+    add("tests-model", "scripts", "unit tests of the script that lets a model try the AlgoVeri tasks",
+        PY + ["-m", "unittest", "discover", "-s", "rattle/tests/benchmarks/model", "-p", "test_*.py"])
     add("tests-from-rust", "scripts", "a Rust program that calls a proved Rattle function: the page is true (and the example too, with a compiler)",
         PY + ["-m", "unittest", "discover", "-s", "rattle/examples/from-rust", "-p", "test_*.py"])
     add("tests-antt-bench", "scripts", "unit tests of AnTT's proof benchmark",
