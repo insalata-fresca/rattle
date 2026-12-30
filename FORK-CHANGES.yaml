@@ -173,6 +173,7 @@ files:
   - {"path": "antt/docs/README.md", "change": "edited", "why": "Index rows for the macOS build page, the first-proof tutorial and the Windows build id"}
   - {"path": "antt/devloop.sh", "change": "edited", "why": "`DEVLOOP_SERIAL=1`, so the landing gate fits a 16 GB free runner; a Miri record as `miri.sh` writes it in this tree is taken; no step needs GNU `sed` or `paste`, so the gate runs on macOS"}
   - {"path": "antt/docs/README.md", "change": "edited", "why": "Index rows for the macOS build page and the first-proof tutorial"}
+  - {"path": "antt/docs/README.md", "change": "edited", "why": "An index row for `soundness-tests.md` (#461)"}
   - {"path": "antt/tools/long-mismatches/long_mismatches.py", "change": "edited", "why": "Self-test stand-ins signalled by a marker file, not an environment variable; bounded memory and time on hostile sources and reports"}
   - {"path": "antt/tools/nesting-floor/floor.py", "change": "edited", "why": "Self-test signal stand-ins disable core dumps (`RLIMIT_CORE` and Linux `PR_SET_DUMPABLE`) so piped crash handlers such as Apport do not delay `SIGABRT`/`SIGSEGV` past the 1-second timeout; the case of a signal without a name is left out, saying so, where there is no signal 40 (macOS)"}
   - {"path": "antt/tools/paste-back/paste_back.py", "change": "edited", "why": "Same as above; bounds and checks on what it reads: regular files, sizes, edit ranges, mounts behind links, copies of linked folders"}
@@ -192,6 +193,7 @@ files:
   - {"path": "antt/crates/antt-elab/src/session/prelude.rs", "change": "edited", "why": "Refuse a check whose old parts can't be moved away (row C125)"}
   - {"path": "antt/crates/antt-elab/src/tests/carried.rs", "change": "edited", "why": "A test of that refusal (row C125)"}
   - {"path": "antt/docs/soundness-record.md", "change": "edited", "why": "Row C125 is closed"}
+  - {"path": "antt/docs/soundness-record.md", "change": "edited", "why": "Points to `soundness-tests.md`, which names the test for each row or says that none was found (#461)"}
   - {"path": "antt/docs/overview.md", "change": "edited", "why": "One open false statement fewer (row C125)"}
   - {"path": "antt/docs/tooling.md", "change": "edited", "why": "Say which files `antt interface` will not write over (#103)"}
   - {"path": "antt/docs/core-checker.md", "change": "edited", "why": "The proved kernel runs on Windows too"}
