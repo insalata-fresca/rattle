@@ -2220,3 +2220,7 @@ files:
   - {"path": "rattle/compiler/proving/descriptions/src/generics/by_lifetimes.rt", "change": "edited", "why": "Restore the list of lifetime families when passing over a bound whose witness is fixed"}
   - {"path": "rattle/compiler/proving/descriptions/src/generics/wrapping.rt", "change": "edited", "why": "Avoid binding a second family in an async pick for a bound supplied by an earlier route"}
   - {"path": "rattle/compiler/proving/descriptions/src/generics/lives.rt", "change": "edited", "why": "Name the lifetime of an associated type once when two bounds inherit it"}
+  - {"path": "antt/crates/antt-elab/src/scope/tactic_calls.rs", "change": "edited", "why": "A host's term does not go on without the set that a plug-in's tactic names (row E273)"}
+  - {"path": "antt/crates/antt-elab/src/tactic.rs", "change": "edited", "why": "Say what a host is to state for a tactic's own set (row E273)"}
+  - {"path": "antt/docs/soundness-record.md", "change": "edited", "why": "Row E273 is shut"}
+  - {"path": "antt/docs/overview.md", "change": "edited", "why": "One open false statement fewer (row E273)"}

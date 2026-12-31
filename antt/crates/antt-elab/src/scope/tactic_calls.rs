@@ -229,18 +229,16 @@ impl<'a, 't> Scoper<'a, 't> {
         Some(row.global)
     }
 
-    /// A call goes on without a set of `module`, whose path this text writes `written`; `covered`: that leads into another library. That stops the module, unless the call stands in a probe, or in a term
-    /// whose front end states nothing of the set's library, or, if `module` is built in, does not state that.
+    /// A call goes on without a set of `module`, whose path this text writes `written`; `covered`: that leads into another library. That stops the module, unless the call stands in a probe, or
+    /// `module` is built in and the call stands in a term whose front end does not state it. (Of any other set it does not matter what the front end states: once a line or a mount that led to the set
+    /// leads elsewhere, the term's scope may hold nothing of the set's library, and looks as if nothing had been stated.)
     #[cold]
     fn lacks_its_own_set(&self, module: &str, written: &str, covered: bool) {
-        let from = match crate::session::is_builtin_module(module) {
-            true => module,
-            false => antt_text::show::first_name(module),
-        };
-        let stated = |path: &String, _: &Loaded| ModuleExports::seen_whole_from(from, path);
+        let stated = |path: &String, _: &Loaded| ModuleExports::seen_whole_from(module, path);
         let wanted = covered
             || self.mentioned.is_some()
-            || self.held(from).is_some()
+            || !crate::session::is_builtin_module(module)
+            || self.held(module).is_some()
             || self.available.any(stated);
         // (a stop that is noted already is kept)
         if !wanted || self.in_a_probe || self.asked.went_on_in_vain() {
